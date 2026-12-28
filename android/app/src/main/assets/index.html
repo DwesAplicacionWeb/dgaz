@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Dgaz · Guía y Diario Digestivo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🌿</span>
+        <div>
+          <h1 class="app-title">Dgaz</h1>
+          <p class="app-subtitle">Guía y diario digestivo · Quimioterapia</p>
+        </div>
+      </div>
+      <button type="button" id="btn-toggle-font" class="btn btn-outline-light" aria-pressed="false" title="Aumentar o reducir el tamaño de letra">
+        A+ Letra grande
+      </button>
+    </div>
+  </header>
+
+  <nav class="tab-bar" role="tablist" aria-label="Secciones principales">
+    <div class="tab-bar-inner">
+      <button type="button" role="tab" id="tab-alimentos" class="tab-btn is-active" aria-selected="true" aria-controls="panel-alimentos" data-tab="alimentos">
+        <span class="tab-icon" aria-hidden="true">🍽️</span>
+        <span class="tab-label">Alimentos</span>
+      </button>
+      <button type="button" role="tab" id="tab-menu" class="tab-btn" aria-selected="false" aria-controls="panel-menu" data-tab="menu">
+        <span class="tab-icon" aria-hidden="true">📅</span>
+        <span class="tab-label">Menú</span>
+      </button>
+      <button type="button" role="tab" id="tab-habitos" class="tab-btn" aria-selected="false" aria-controls="panel-habitos" data-tab="habitos">
+        <span class="tab-icon" aria-hidden="true">💡</span>
+        <span class="tab-label">Hábitos</span>
+      </button>
+      <button type="button" role="tab" id="tab-diario" class="tab-btn" aria-selected="false" aria-controls="panel-diario" data-tab="diario">
+        <span class="tab-icon" aria-hidden="true">📓</span>
+        <span class="tab-label">Diario</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="app-main">
+    <div id="medical-note-banner" class="medical-note no-print" role="note">
+      <div class="medical-note-text">
+        <strong>Nota de orientación:</strong> Esta app es un apoyo práctico basado en guías generales de nutrición oncológica. No sustituye las indicaciones de su oncólogo ni de su dietista-nutricionista.
+      </div>
+      <button type="button" id="btn-dismiss-note" class="btn btn-sm btn-ghost note-dismiss-btn">Entendido</button>
+    </div>
+
+    <!-- PANEL 1: ALIMENTOS -->
+    <section id="panel-alimentos" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-alimentos">
+      <div class="section-header">
+        <div>
+          <h2>Tabla de alimentos</h2>
+          <p class="section-desc">Qué priorizar, qué adaptar y qué evitar para reducir los gases y el dolor de estómago.</p>
+        </div>
+        <button type="button" id="btn-print-alimentos" class="btn btn-secondary no-print">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+
+      <div class="tip-box">
+        <strong>Truco para empezar en casa:</strong> Probad <strong>7–10 días</strong> usando casi solo alimentos <span class="badge-inline badge-green">✅ Recomendados</span> (con lácteos sin lactosa y sin legumbres ni ensaladas). Si los gases bajan, id probando <strong>de uno en uno</strong> los <span class="badge-inline badge-amber">⚠️ Con precaución</span> para saber cuáles tolera bien.
+      </div>
+
+      <div class="controls-card no-print">
+        <div class="controls-row controls-wrap">
+          <div class="control-group control-grow">
+            <label for="food-search" class="sr-only">Buscar alimento</label>
+            <input type="search" id="food-search" class="input" placeholder="Buscar alimento: ej. borraja, yogur, lomo, lentejas...">
+          </div>
+          <div class="control-group control-select-mobile">
+            <label for="food-category-filter" class="sr-only">Filtrar por grupo</label>
+            <select id="food-category-filter" class="select">
+              <option value="todos">Todos los grupos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="controls-row controls-wrap">
+          <div id="food-status-filters" class="pill-group" role="group" aria-label="Filtrar por tolerancia">
+            <button type="button" class="pill-btn is-active" data-status="todos">Todos</button>
+            <button type="button" class="pill-btn pill-green" data-status="recomendado">✅ Recomendados</button>
+            <button type="button" class="pill-btn pill-amber" data-status="precaucion">⚠️ Precaución</button>
+            <button type="button" class="pill-btn pill-red" data-status="evitar">❌ Evitar</button>
+          </div>
+
+          <div class="view-toggle" role="group" aria-label="Tipo de vista">
+            <button type="button" id="btn-view-cards" class="btn btn-sm btn-primary" aria-pressed="true">Tarjetas</button>
+            <button type="button" id="btn-view-table" class="btn btn-sm btn-ghost" aria-pressed="false">Tabla completa</button>
+          </div>
+        </div>
+        <div class="results-meta-row">
+          <p id="food-results-count" class="results-meta" aria-live="polite"></p>
+          <button type="button" id="btn-clear-food-filters" class="btn btn-sm btn-ghost" hidden>Limpiar filtros</button>
+        </div>
+      </div>
+
+      <div id="food-guide-container"></div>
+    </section>
+
+    <!-- PANEL 2: MENÚ SEMANAL -->
+    <section id="panel-menu" class="tab-panel" role="tabpanel" aria-labelledby="tab-menu" hidden>
+      <div class="section-header">
+        <div>
+          <h2>Ejemplo de menú semanal</h2>
+          <p class="section-desc">6 tomas pequeñas al día adaptadas a vuestra cocina habitual, suaves y ricas en proteína.</p>
+        </div>
+        <button type="button" id="btn-print-menu" class="btn btn-secondary no-print">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+
+      <div id="menu-tips-container" class="tip-box"></div>
+
+      <div class="controls-card no-print">
+        <div id="menu-day-tabs" class="pill-group" role="group" aria-label="Seleccionar día de la semana"></div>
+      </div>
+
+      <div id="weekly-menu-container"></div>
+    </section>
+
+    <!-- PANEL 3: HÁBITOS -->
+    <section id="panel-habitos" class="tab-panel" role="tabpanel" aria-labelledby="tab-habitos" hidden>
+      <div class="section-header">
+        <div>
+          <h2>Hábitos que reducen los gases</h2>
+          <p class="section-desc">Cómo se come es casi tan importante como qué se come. Podéis marcar los que se vayan cumpliendo hoy.</p>
+        </div>
+      </div>
+
+      <div class="card progress-card no-print">
+        <div class="progress-header">
+          <div>
+            <strong>Checklist rápido de hoy</strong>
+            <span id="habits-today-date" class="muted-text"></span>
+          </div>
+          <div class="progress-actions">
+            <span id="habits-progress-text" class="progress-badge">0 / 8 hábitos hoy</span>
+            <button type="button" id="btn-reset-habits" class="btn btn-sm btn-ghost">Reiniciar hoy</button>
+          </div>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="habits-progress-bar" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div id="habits-container" class="habits-grid"></div>
+
+      <div id="warning-signs-container" class="alert-box"></div>
+    </section>
+
+    <!-- PANEL 4: DIARIO -->
+    <section id="panel-diario" class="tab-panel" role="tabpanel" aria-labelledby="tab-diario" hidden>
+      <div class="section-header">
+        <div>
+          <h2>Diario de comidas y malestar</h2>
+          <p class="section-desc">Apuntad qué come, los días desde la última dosis de quimio y su malestar para compartirlo con el oncólogo.</p>
+        </div>
+      </div>
+
+      <!-- Tarjeta de ciclo de quimio (compacta cuando ya hay fecha) -->
+      <div class="card chemo-card no-print">
+        <div class="chemo-card-top">
+          <div>
+            <h3 class="card-title">💉 Última dosis de quimioterapia</h3>
+            <p id="chemo-card-subtitle" class="card-subtitle">Al guardarla, la app calcula automáticamente los días transcurridos en cada registro.</p>
+          </div>
+          <div class="chemo-header-right">
+            <div id="chemo-status-badge" class="chemo-badge">Sin fecha guardada</div>
+            <button type="button" id="btn-toggle-chemo-edit" class="btn btn-sm btn-ghost" hidden>Cambiar</button>
+          </div>
+        </div>
+        <div id="chemo-edit-body" class="controls-row controls-wrap">
+          <div class="control-group control-grow">
+            <label for="chemo-date-input">Fecha de la última dosis</label>
+            <input type="date" id="chemo-date-input" class="input">
+          </div>
+          <div class="control-group control-grow">
+            <label for="chemo-label-input">Ciclo o nota (opcional)</label>
+            <input type="text" id="chemo-label-input" class="input" placeholder="Ej. Ciclo 3">
+          </div>
+          <div class="control-group control-btns">
+            <button type="button" id="btn-save-chemo" class="btn btn-primary">Guardar fecha</button>
+            <button type="button" id="btn-clear-chemo" class="btn btn-ghost">Quitar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulario de registro -->
+      <form id="diary-form" class="card diary-form no-print">
+        <h3 id="diary-form-title" class="card-title">➕ Nuevo registro</h3>
+        <input type="hidden" id="entry-edit-id" value="">
+
+        <div class="form-grid">
+          <div class="control-group">
+            <label for="entry-date">Fecha</label>
+            <input type="date" id="entry-date" class="input" required>
+          </div>
+          <div class="control-group">
+            <label for="entry-time">Hora</label>
+            <input type="time" id="entry-time" class="input" required>
+          </div>
+          <div class="control-group">
+            <label for="entry-meal">Momento del día</label>
+            <select id="entry-meal" class="select"></select>
+          </div>
+          <div class="control-group">
+            <label for="entry-chemo-days">Días desde dosis de quimio</label>
+            <input type="number" id="entry-chemo-days" class="input" min="0" max="365" step="1" placeholder="Ej. 4">
+            <small id="entry-chemo-hint" class="field-hint">Opcional. Si guardas la fecha arriba, se rellena solo.</small>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="entry-food">¿Qué se ha comido?</label>
+          <textarea id="entry-food" class="textarea" rows="3" placeholder="Ej. Puré suave de patata y zanahoria con merluza al vapor..." required></textarea>
+          <div class="quick-chips-wrap">
+            <span class="field-hint">Añadir rápido:</span>
+            <div id="quick-food-chips" class="chip-list"></div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="slider-header">
+            <label for="entry-discomfort">Nivel de malestar estomacal (0 a 10)</label>
+            <span id="discomfort-badge" class="discomfort-badge level-0">0/10 · Sin molestias</span>
+          </div>
+          <input type="range" id="entry-discomfort" class="range-input" min="0" max="10" step="1" value="0">
+          <div id="discomfort-quick-btns" class="scale-btns" role="group" aria-label="Elegir nivel de malestar"></div>
+        </div>
+
+        <div class="control-group">
+          <span class="label-text">Síntomas concretos (podéis marcar varios)</span>
+          <div id="symptom-chips-container" class="chip-list"></div>
+        </div>
+
+        <div class="control-group">
+          <label for="entry-notes">Notas adicionales (opcional)</label>
+          <input type="text" id="entry-notes" class="input" placeholder="Ej. Tomó protector, bebió agua fuera de la comida, gases a las 2 horas...">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="btn-submit-entry" class="btn btn-primary btn-lg">Guardar registro</button>
+          <button type="button" id="btn-cancel-edit" class="btn btn-ghost btn-lg" hidden>Cancelar edición</button>
+        </div>
+      </form>
+
+      <!-- Resumen estadístico -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Registros totales</span>
+          <strong id="stat-total-entries" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Malestar medio (7 días)</span>
+          <strong id="stat-avg-7days" class="stat-value">—</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Registros altos (≥ 6/10)</span>
+          <strong id="stat-high-days" class="stat-value">0</strong>
+        </div>
+      </div>
+
+      <!-- Patrones detectados automáticamente -->
+      <div id="diary-patterns-card" class="card patterns-card" hidden></div>
+
+      <!-- Filtros y exportación -->
+      <div class="controls-card no-print">
+        <div class="controls-row controls-wrap">
+          <div class="control-group control-grow">
+            <label for="diary-filter-search" class="sr-only">Buscar en el diario</label>
+            <input type="search" id="diary-filter-search" class="input" placeholder="Buscar comida, síntoma o nota en el diario...">
+          </div>
+          <div class="control-group control-select-mobile">
+            <label for="diary-filter-discomfort" class="sr-only">Filtrar por malestar</label>
+            <select id="diary-filter-discomfort" class="select">
+              <option value="0">Cualquier malestar</option>
+              <option value="4">Moderado o alto (≥ 4)</option>
+              <option value="7">Alto (≥ 7)</option>
+            </select>
+          </div>
+          <div class="control-group control-select-mobile">
+            <label for="diary-filter-meal" class="sr-only">Filtrar por momento</label>
+            <select id="diary-filter-meal" class="select">
+              <option value="todos">Todas las comidas</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="export-row">
+          <button type="button" id="btn-share-summary" class="btn btn-primary">💬 Compartir resumen (WhatsApp)</button>
+          <button type="button" id="btn-print-diario" class="btn btn-secondary">🖨️ Imprimir / PDF</button>
+          <button type="button" id="btn-export-csv" class="btn btn-secondary">📊 Exportar CSV</button>
+          <button type="button" id="btn-export-json" class="btn btn-ghost">💾 Copia JSON</button>
+          <button type="button" id="btn-import-json" class="btn btn-ghost">📂 Restaurar copia</button>
+          <input type="file" id="import-json-input" accept=".json,application/json" hidden>
+        </div>
+        <p class="privacy-note">Todos los datos del diario se guardan <strong>de forma privada en este móvil</strong> (sin internet ni servidores). Usa «Copia JSON» para guardar respaldo o cambiar de teléfono.</p>
+      </div>
+
+      <!-- Listado de registros -->
+      <div id="diary-list"></div>
+      <div id="diary-empty-state" class="empty-state" hidden>
+        <p><strong>Aún no hay registros que coincidan.</strong></p>
+        <p>Rellena el formulario de arriba después de cada comida o al final del día para ir viendo qué sienta mejor.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer no-print">
+    <p>Dgaz · Uso local y privado · Ante dolor intenso, fiebre ≥ 38 °C, vómitos persistentes o imposibilidad de expulsar gases, contacta con tu equipo oncológico.</p>
+  </footer>
+
+  <div id="app-toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>

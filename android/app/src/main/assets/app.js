@@ -331,6 +331,8 @@
       panel.hidden = !isTarget;
     });
 
+    var scrollArea = document.getElementById('app-scroll');
+    if (scrollArea) scrollArea.scrollTop = 0;
     window.scrollTo({ top: 0, behavior: 'auto' });
 
     if (tabName === 'diario') {
@@ -1211,6 +1213,21 @@
   /* ---------- Enlace de eventos ---------- */
 
   function bindEvents() {
+    var updateRow = document.getElementById('android-update-row');
+    var versionLabel = document.getElementById('app-version-label');
+    var checkUpdatesBtn = document.getElementById('btn-check-updates');
+    if (hasAndroidBridge() && updateRow && checkUpdatesBtn) {
+      updateRow.hidden = false;
+      if (versionLabel && typeof window.AndroidBridge.getAppVersion === 'function') {
+        versionLabel.textContent = 'Dgaz v' + window.AndroidBridge.getAppVersion();
+      }
+      checkUpdatesBtn.addEventListener('click', function () {
+        if (typeof window.AndroidBridge.checkForUpdates === 'function') {
+          window.AndroidBridge.checkForUpdates();
+        }
+      });
+    }
+
     document.getElementById('btn-toggle-font').addEventListener('click', function () {
       var next = !document.body.classList.contains('large-text');
       applyLargeText(next);

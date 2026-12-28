@@ -7,21 +7,6 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="brand">
-        <span class="brand-icon" aria-hidden="true">🌿</span>
-        <div>
-          <h1 class="app-title">Dgaz</h1>
-          <p class="app-subtitle">Guía y diario digestivo · Quimioterapia</p>
-        </div>
-      </div>
-      <button type="button" id="btn-toggle-font" class="btn btn-outline-light" aria-pressed="false" title="Aumentar o reducir el tamaño de letra">
-        A+ Letra grande
-      </button>
-    </div>
-  </header>
-
   <nav class="tab-bar" role="tablist" aria-label="Secciones principales">
     <div class="tab-bar-inner">
       <button type="button" role="tab" id="tab-alimentos" class="tab-btn is-active" aria-selected="true" aria-controls="panel-alimentos" data-tab="alimentos">
@@ -42,6 +27,22 @@
       </button>
     </div>
   </nav>
+
+  <div id="app-scroll" class="app-scroll-area">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🌿</span>
+        <div>
+          <h1 class="app-title">Dgaz</h1>
+          <p class="app-subtitle">Guía y diario digestivo · Quimioterapia</p>
+        </div>
+      </div>
+      <button type="button" id="btn-toggle-font" class="btn btn-outline-light" aria-pressed="false" title="Aumentar o reducir el tamaño de letra">
+        A+ Letra grande
+      </button>
+    </div>
+  </header>
 
   <main class="app-main">
     <div id="medical-note-banner" class="medical-note no-print" role="note">
@@ -300,7 +301,7 @@
           <button type="button" id="btn-import-json" class="btn btn-ghost">📂 Restaurar copia</button>
           <input type="file" id="import-json-input" accept=".json,application/json" hidden>
         </div>
-        <p class="privacy-note">Todos los datos del diario se guardan <strong>de forma privada en este móvil</strong> (sin internet ni servidores). Usa «Copia JSON» para guardar respaldo o cambiar de teléfono.</p>
+        <p class="privacy-note">Todos los datos del diario se guardan <strong>de forma privada en este móvil</strong>. Internet solo se usa para comprobar si hay una nueva versión de Dgaz. Usa «Copia JSON» para guardar respaldo o cambiar de teléfono.</p>
       </div>
 
       <!-- Listado de registros -->
@@ -313,8 +314,13 @@
   </main>
 
   <footer class="app-footer no-print">
+    <div id="android-update-row" class="update-row" hidden>
+      <span id="app-version-label" class="version-label">Dgaz v1.1.0</span>
+      <button type="button" id="btn-check-updates" class="btn btn-sm btn-secondary">🔄 Buscar actualizaciones</button>
+    </div>
     <p>Dgaz · Uso local y privado · Ante dolor intenso, fiebre ≥ 38 °C, vómitos persistentes o imposibilidad de expulsar gases, contacta con tu equipo oncológico.</p>
   </footer>
+  </div>
 
   <div id="app-toast" class="toast" role="status" aria-live="polite" hidden></div>
 

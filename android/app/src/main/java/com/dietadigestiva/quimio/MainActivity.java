@@ -31,6 +31,7 @@ import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 
 import androidx.core.content.FileProvider;
+import androidx.core.view.WindowCompat;
 import androidx.webkit.WebViewAssetLoader;
 
 import java.io.ByteArrayOutputStream;
@@ -48,6 +49,7 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private WebViewAssetLoader assetLoader;
+    private AppUpdater appUpdater;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,9 +79,13 @@ public class MainActivity extends Activity {
         ));
 
         setContentView(root);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         configureSystemBars();
         applyWindowInsets(root, topSpacer, bottomSpacer);
         configureWebView();
+
+        appUpdater = new AppUpdater(this);
+        appUpdater.checkForUpdates(false);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -120,6 +126,7 @@ public class MainActivity extends Activity {
         }
     }
 
+    @SuppressWarnings("deprecation")
     private void applyWindowInsets(View root, View topSpacer, View bottomSpacer) {
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             int left;
@@ -128,11 +135,13 @@ public class MainActivity extends Activity {
             int bottom;
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
-                left = bars.left;
-                top = bars.top;
-                right = bars.right;
-                bottom = bars.bottom;
+                Insets status = insets.getInsets(WindowInsets.Type.statusBars());
+                Insets navIme = insets.getInsets(WindowInsets.Type.navigationBars() | WindowInsets.Type.ime());
+                Insets sys = insets.getInsets(WindowInsets.Type.systemBars());
+                left = sys.left;
+                top = status.top;
+                right = sys.right;
+                bottom = navIme.bottom;
             } else {
                 left = insets.getSystemWindowInsetLeft();
                 top = insets.getSystemWindowInsetTop();
@@ -153,7 +162,10 @@ public class MainActivity extends Activity {
             }
 
             view.setPadding(left, 0, right, 0);
-            return insets;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                return WindowInsets.CONSUMED;
+            }
+            return insets.consumeSystemWindowInsets();
         });
     }
 
@@ -170,6 +182,8 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setTextZoom(100);
         settings.setSupportZoom(false);
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(true);
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -280,7 +294,19 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (appUpdater != null) {
+            appUpdater.resumePendingUpdateIfAllowed();
+        }
+    }
+
+    @Override
     protected void onDestroy() {
+        if (appUpdater != null) {
+            appUpdater.shutdown();
+            appUpdater = null;
+        }
         if (webView != null) {
             webView.destroy();
             webView = null;
@@ -293,6 +319,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean isAndroidApp() {
             return true;
+        }
+
+        @JavascriptInterface
+        public String getAppVersion() {
+            return appUpdater != null ? appUpdater.getInstalledVersionName() : "1.1.0";
+        }
+
+        @JavascriptInterface
+        public void checkForUpdates() {
+            if (appUpdater != null) {
+                appUpdater.checkForUpdates(true);
+            }
         }
 
         @JavascriptInterface

@@ -1,4 +1,4 @@
-# Dgaz · Guía y Diario Digestivo
+﻿# Dgaz · Guía y Diario Digestivo
 
 Aplicación gratuita, sin anuncios, privada y **100 % sin conexión a internet** para acompañar una alimentación suave y reducir los gases y el malestar estomacal durante la quimioterapia.
 
@@ -10,7 +10,7 @@ Disponible en dos formatos dentro de este repositorio:
 
 ## Descargar e instalar en Android
 
-1. Ve a la sección [**Releases (v1.0.0)**](https://github.com/DwesAplicacionWeb/dgaz/releases/latest) y descarga **`Dgaz.apk`**.
+1. Ve a la sección [**Releases (v1.1.0)**](https://github.com/DwesAplicacionWeb/dgaz/releases/latest) y descarga **`Dgaz.apk`**.
 2. Ábrelo desde el móvil.
 3. Si Android pide permiso para instalar desde esa app (Chrome, WhatsApp o Archivos), pulsa **Ajustes** → activa **«Permitir desde esta fuente»**.
 4. Pulsa **Instalar** y **Abrir**.
@@ -42,8 +42,9 @@ gradle -p android assembleDebug
 
 ## Privacidad
 
-Dgaz **no solicita permiso de internet** y no envía datos a ningún servidor. Todo el diario se guarda exclusivamente en el propio dispositivo (`localStorage` + `SharedPreferences` en Android).
+Dgaz **no envía datos personales ni del diario a ningún servidor**. El permiso de internet se usa únicamente para comprobar si existe una nueva versión en GitHub Releases y descargarla si pulsas *Actualizar*. Todo el diario se guarda exclusivamente en el propio dispositivo (`localStorage` + `SharedPreferences` en Android).
 
 ## Aviso médico
 
 Esta aplicación es una herramienta práctica de orientación basada en recomendaciones generales de nutrición oncológica (**ESPEN, SEOM, SEEN, NCI, ACS, MSKCC, EFSA/AESAN y Monash FODMAP**). **No sustituye las indicaciones del oncólogo ni de un dietista-nutricionista.**
+
